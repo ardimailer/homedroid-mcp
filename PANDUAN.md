@@ -51,6 +51,23 @@ Kalau `PUBLIC_URL` tidak diisi, installer akan menanyakannya.
 
 Untuk update ke versi terbaru, jalankan perintah yang sama lagi. File `.env` dan folder `data/` tidak disentuh.
 
+## Cara lain: jalankan lewat Homedroid Deployments
+
+Selain `start.sh`, server bisa dijalankan sebagai Deployment di Homedroid, supaya diawasi dan dinyalakan ulang otomatis oleh Homedroid:
+
+- Sumber: From Git, repo `ardimailer/homedroid-mcp`, branch `main`
+- Perintah build: `npm ci --omit=dev`
+- Perintah start: `node server.js`
+- Environment:
+  - `ENV_FILE=/root/apps/homedroid-mcp/.env` (pakai `.env` yang dibuat installer)
+  - `DATA_DIR=/root/apps/homedroid-mcp/data` (supaya token dan log tidak hilang saat redeploy)
+
+Homedroid Deployments mengisi `HOST=0.0.0.0` ke environment. Server sengaja mengabaikan `HOST` dan memakai `MCP_HOST` (bawaan `127.0.0.1`), jadi tetap hanya bisa dicapai lewat tunnel. Jangan isi `MCP_HOST=0.0.0.0` kecuali kamu memang mau server terbuka di jaringan lokal.
+
+Homedroid juga bisa mengisi `PORT`. Kalau begitu, server memakai port itu, bukan 8787. Cek baris `Homedroid MCP jalan di http://127.0.0.1:...` di log Deployment, dan arahkan Cloudflare Tunnel ke port yang tertulis di sana.
+
+Kalau memakai Deployment, jangan jalankan `start.sh` juga, supaya tidak ada dua server yang berebut port.
+
 ## Mengatur ulang (opsional)
 
 Pengaturan ada di `~/apps/homedroid-mcp/.env`. Setelah mengubahnya, jalankan `./stop.sh` lalu `./start.sh` di folder itu.
@@ -58,6 +75,7 @@ Pengaturan ada di `~/apps/homedroid-mcp/.env`. Setelah mengubahnya, jalankan `./
 - Ganti password: `echo -n 'password-baru-yang-panjang' | node server.js hash-password`, lalu salin hasilnya ke `LOGIN_PASSWORD_HASH`.
 - Ganti kunci 2FA: `node server.js totp-setup`, lalu salin `TOTP_SECRET` ke `.env`.
 - `BASE_DIR` menentukan folder yang boleh disentuh tool file (bawaan: folder home).
+- `MCP_HOST` menentukan alamat yang didengar server (bawaan `127.0.0.1`). Variabel `HOST` diabaikan.
 
 Server ikut mati kalau aplikasi Homedroid dimatikan Android. Izinkan Homedroid jalan di latar belakang (setelan baterai, dan di Samsung tambahkan ke "Never sleeping apps"). Setelah HP restart, jalankan `~/apps/homedroid-mcp/start.sh` lagi. Log ada di `~/apps/homedroid-mcp/data/server.log`.
 

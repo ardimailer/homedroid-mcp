@@ -48,7 +48,8 @@ loadEnvFile(process.env.ENV_FILE || path.join(__dirname, '.env'));
 const env = (k, d) => (process.env[k] !== undefined && process.env[k] !== '' ? process.env[k] : d);
 const CFG = {
   publicUrl: env('PUBLIC_URL', ''),
-  host: env('HOST', '127.0.0.1'),
+  // HOST sengaja diabaikan: Homedroid Deployments mengisi HOST=0.0.0.0. Pakai MCP_HOST kalau perlu.
+  host: env('MCP_HOST', '127.0.0.1'),
   port: Number(env('PORT', '8787')),
   baseDir: path.resolve(env('BASE_DIR', os.homedir())),
   allowShell: env('ALLOW_SHELL', 'true') === 'true',
@@ -238,7 +239,7 @@ if (!CFG.passwordHash) {
 }
 if (CFG.totpSecret) { try { base32Decode(CFG.totpSecret); } catch (e) { fail(e.message); } }
 if (!['127.0.0.1', 'localhost', '::1'].includes(CFG.host)) {
-  console.warn(`PERINGATAN: HOST=${CFG.host}. Server bisa diakses dari jaringan, bukan hanya lewat tunnel.`);
+  console.warn(`PERINGATAN: MCP_HOST=${CFG.host}. Server bisa diakses dari jaringan, bukan hanya lewat tunnel.`);
 }
 fs.mkdirSync(CFG.baseDir, { recursive: true });
 const BASE_REAL = fs.realpathSync(CFG.baseDir);
