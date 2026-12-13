@@ -1,0 +1,22 @@
+{
+  "name": "homedroid-mcp",
+  "version": "1.0.0",
+  "description": "MCP server untuk HP Homedroid, dikunci login OAuth, untuk custom connector Claude",
+  "type": "module",
+  "main": "server.js",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "hash-password": "node server.js hash-password",
+    "totp-setup": "node server.js totp-setup",
+    "revoke-all": "node server.js revoke-all"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "express": "^5.2.1",
+    "zod": "^4.6.7"
+  }
+}
