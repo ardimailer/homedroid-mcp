@@ -706,4 +706,23 @@ app.listen(CFG.port, CFG.host, () => {
   console.log(`URL connector untuk Claude: ${MCP_URL.href}`);
   console.log(`Folder file: ${BASE_REAL} | shell: ${CFG.allowShell ? 'aktif' : 'mati'} | 2FA: ${CFG.totpSecret ? 'aktif' : 'mati'}`);
   audit({ type: 'server_start', host: CFG.host, port: CFG.port });
+  jalankanAutostart();
 });
+
+// Jalankan setiap skrip *.sh di AUTOSTART_DIR (default /root/autostart) saat server start,
+// misalnya untuk menyalakan bot lain yang ikut mati kalau server ini restart.
+function jalankanAutostart() {
+  const dir = process.env.AUTOSTART_DIR || '/root/autostart';
+  let files = [];
+  try { files = fs.readdirSync(dir).filter((f) => f.endsWith('.sh')).sort(); } catch { return; }
+  const env = { ...process.env };
+  for (const k of ['PORT', 'HOST', 'ENV_FILE', 'DATA_DIR', 'MCP_HOST']) delete env[k];
+  for (const f of files) {
+    try {
+      const child = spawn('setsid', ['/bin/sh', path.join(dir, f)], { detached: true, stdio: 'ignore', env });
+      child.on('error', () => {});
+      child.unref();
+      audit({ type: 'autostart', file: f });
+    } catch {}
+  }
+}
